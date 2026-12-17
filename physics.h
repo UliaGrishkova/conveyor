@@ -3,4 +3,6 @@
 
 Item startItem();
 void touch(Item& it, float surfY, float surfV);
-void step(Item& it, float beltV);
+void hitWall(Item& it, float wallX);
+void step(Item& it, float beltV, bool drag);
+int binIndex(float x);

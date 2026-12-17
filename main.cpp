@@ -1,4 +1,5 @@
 #include <SFML/Graphics.hpp>
+#include <vector>
 #include "config.h"
 #include "item.h"
 #include "physics.h"
@@ -12,6 +13,10 @@ int main()
 
     Item it = startItem();
     float beltV = 2.0f;
+    bool drag = true;
+    std::vector<sf::Vector2f> trail;
+    int stepNum = 0;
+    float landX = -1;
     sf::Clock clock;
     float acc = 0;
 
@@ -25,11 +30,17 @@ int main()
             if (ev.type == sf::Event::KeyPressed)
             {
                 if (ev.key.code == sf::Keyboard::Space)
+                {
                     it = startItem();
+                    trail.clear();
+                    landX = -1;
+                }
                 if (ev.key.code == sf::Keyboard::Up)
                     beltV += 0.5f;
                 if (ev.key.code == sf::Keyboard::Down && beltV > 0.5f)
                     beltV -= 0.5f;
+                if (ev.key.code == sf::Keyboard::D)
+                    drag = !drag;
             }
         }
 
@@ -37,12 +48,17 @@ int main()
         while (acc >= DT)
         {
             acc -= DT;
-            step(it, beltV);
+            step(it, beltV, drag);
+            stepNum++;
+            if (landX < 0 && it.x > BELT_X1 && it.y + it.r >= FLOOR_Y - 0.001f)
+                landX = it.x;
+            if (stepNum % 6 == 0)
+                trail.push_back(sf::Vector2f(it.x, it.y));
         }
 
         window.clear(sf::Color(40, 40, 50));
-        drawScene(window, it);
-        drawInfo(window, font, it, beltV);
+        drawScene(window, it, trail);
+        drawInfo(window, font, it, beltV, drag, landX);
         window.display();
     }
     return 0;

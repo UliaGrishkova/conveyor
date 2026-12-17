@@ -10,5 +10,9 @@ const float BELT_X0 = 1.0f;
 const float BELT_X1 = 6.0f;
 const float BELT_Y = 3.5f;
 
+const int BIN_COUNT = 3;
+const float BIN_WALLS[BIN_COUNT + 1] = { 6.4f, 7.15f, 7.85f, 9.6f };
+const float BIN_H = 0.8f;
+
 const int WIN_W = 1280;
 const int WIN_H = 720;

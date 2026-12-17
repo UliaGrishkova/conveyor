@@ -7,4 +7,6 @@ struct Item
     float r;
     float e;
     float mu;
+    float m;
+    float k;
 };

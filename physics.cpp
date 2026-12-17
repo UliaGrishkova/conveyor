@@ -4,7 +4,7 @@
 
 Item startItem()
 {
-    return { 1.5f, 2.0f, 0.0f, 0.0f, 0.2f, 0.6f, 0.3f };
+    return { 1.5f, 3.0f, 0.0f, 0.0f, 0.2f, 0.6f, 0.3f, 0.3f, 0.05f };
 }
 
 void touch(Item& it, float surfY, float surfV)
@@ -27,9 +27,35 @@ void touch(Item& it, float surfY, float surfV)
         it.vx -= dvMax;
 }
 
-void step(Item& it, float beltV)
+void hitWall(Item& it, float wallX)
+{
+    if (it.y < FLOOR_Y - BIN_H)
+        return;
+    if (std::abs(it.x - wallX) >= it.r)
+        return;
+
+    if (it.x < wallX)
+    {
+        it.x = wallX - it.r;
+        if (it.vx > 0)
+            it.vx = -it.vx * it.e;
+    }
+    else
+    {
+        it.x = wallX + it.r;
+        if (it.vx < 0)
+            it.vx = -it.vx * it.e;
+    }
+}
+
+void step(Item& it, float beltV, bool drag)
 {
     it.vy += G * DT;
+    if (drag)
+    {
+        it.vx -= it.k / it.m * it.vx * DT;
+        it.vy -= it.k / it.m * it.vy * DT;
+    }
     it.x += it.vx * DT;
     it.y += it.vy * DT;
 
@@ -37,4 +63,14 @@ void step(Item& it, float beltV)
         touch(it, BELT_Y, beltV);
     if (it.y + it.r > FLOOR_Y)
         touch(it, FLOOR_Y, 0.0f);
+    for (int i = 0; i <= BIN_COUNT; i++)
+        hitWall(it, BIN_WALLS[i]);
+}
+
+int binIndex(float x)
+{
+    for (int i = 0; i < BIN_COUNT; i++)
+        if (x > BIN_WALLS[i] && x < BIN_WALLS[i + 1])
+            return i;
+    return -1;
 }
