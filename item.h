@@ -1,0 +1,10 @@
+#pragma once
+
+struct Item
+{
+    float x, y;
+    float vx, vy;
+    float r;
+    float e;
+    float mu;
+};
