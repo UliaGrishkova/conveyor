@@ -1,10 +1,29 @@
 #include "physics.h"
 #include "config.h"
+#include "material.h"
 #include <cmath>
 
-Item startItem()
+Item makeItem(int mat, float r)
 {
-    return { 1.5f, 3.0f, 0.0f, 0.0f, 0.2f, 0.6f, 0.3f, 0.3f, 0.05f };
+    const Material& mt = MATERIALS[mat];
+    Item it;
+    it.x = START_X;
+    it.y = START_Y;
+    it.vx = 0;
+    it.vy = 0;
+    it.r = r;
+    it.e = mt.e;
+    it.mu = mt.mu;
+
+    float area = PI * r * r;
+    if (mt.box)
+        area = 4 * r * r;
+    it.m = mt.density * area * DEPTH;
+    it.k = mt.cAir * 2 * r;
+
+    it.mat = mat;
+    it.landX = -1;
+    return it;
 }
 
 void touch(Item& it, float surfY, float surfV)
@@ -65,6 +84,9 @@ void step(Item& it, float beltV, bool drag)
         touch(it, FLOOR_Y, 0.0f);
     for (int i = 0; i <= BIN_COUNT; i++)
         hitWall(it, BIN_WALLS[i]);
+
+    if (it.landX < 0 && it.x > BELT_X1 && it.y + it.r >= FLOOR_Y - 0.001f)
+        it.landX = it.x;
 }
 
 int binIndex(float x)

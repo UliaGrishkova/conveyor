@@ -7,7 +7,7 @@ set(SFML_DIR "C:/sfml/SFML-2.6.1-windows-vc17-64-bit/SFML-2.6.1/lib/cmake/SFML")
 set(SFML_STATIC_LIBRARIES TRUE)
 find_package(SFML 2.6 COMPONENTS graphics window system REQUIRED)
 
-add_executable(conveyor main.cpp physics.cpp draw.cpp)
+add_executable(conveyor main.cpp physics.cpp draw.cpp material.cpp)
 target_link_libraries(conveyor sfml-graphics sfml-window sfml-system)
 if(MSVC)
     target_compile_options(conveyor PRIVATE /utf-8)

@@ -11,12 +11,13 @@ int main()
     sf::Font font;
     font.loadFromFile("C:/Windows/Fonts/arial.ttf");
 
-    Item it = startItem();
+    std::vector<Item> items;
+    int mat = 0;
+    float size = 0.2f;
     float beltV = 2.0f;
     bool drag = true;
     std::vector<sf::Vector2f> trail;
     int stepNum = 0;
-    float landX = -1;
     sf::Clock clock;
     float acc = 0;
 
@@ -29,11 +30,25 @@ int main()
                 window.close();
             if (ev.type == sf::Event::KeyPressed)
             {
+                if (ev.key.code == sf::Keyboard::Num1)
+                    mat = 0;
+                if (ev.key.code == sf::Keyboard::Num2)
+                    mat = 1;
+                if (ev.key.code == sf::Keyboard::Num3)
+                    mat = 2;
+                if (ev.key.code == sf::Keyboard::Equal && size < 0.3f)
+                    size += 0.05f;
+                if (ev.key.code == sf::Keyboard::Hyphen && size > 0.11f)
+                    size -= 0.05f;
                 if (ev.key.code == sf::Keyboard::Space)
                 {
-                    it = startItem();
+                    items.push_back(makeItem(mat, size));
                     trail.clear();
-                    landX = -1;
+                }
+                if (ev.key.code == sf::Keyboard::R)
+                {
+                    items.clear();
+                    trail.clear();
                 }
                 if (ev.key.code == sf::Keyboard::Up)
                     beltV += 0.5f;
@@ -48,17 +63,19 @@ int main()
         while (acc >= DT)
         {
             acc -= DT;
-            step(it, beltV, drag);
+            for (Item& it : items)
+                step(it, beltV, drag);
             stepNum++;
-            if (landX < 0 && it.x > BELT_X1 && it.y + it.r >= FLOOR_Y - 0.001f)
-                landX = it.x;
-            if (stepNum % 6 == 0)
-                trail.push_back(sf::Vector2f(it.x, it.y));
+            if (!items.empty() && stepNum % 6 == 0)
+                trail.push_back(sf::Vector2f(items.back().x, items.back().y));
         }
 
         window.clear(sf::Color(40, 40, 50));
-        drawScene(window, it, trail);
-        drawInfo(window, font, it, beltV, drag, landX);
+        drawScene(window);
+        drawTrail(window, trail);
+        for (const Item& it : items)
+            drawItem(window, it);
+        drawInfo(window, font, mat, size, beltV, drag, items);
         window.display();
     }
     return 0;

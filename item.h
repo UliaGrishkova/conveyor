@@ -9,4 +9,6 @@ struct Item
     float mu;
     float m;
     float k;
+    int mat;
+    float landX;
 };

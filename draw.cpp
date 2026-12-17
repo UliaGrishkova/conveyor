@@ -1,13 +1,22 @@
 #include "draw.h"
 #include "config.h"
 #include "physics.h"
+#include "material.h"
+#include <cstdio>
 
 sf::String ru(const std::string& s)
 {
     return sf::String::fromUtf8(s.begin(), s.end());
 }
 
-void drawScene(sf::RenderWindow& window, const Item& it, const std::vector<sf::Vector2f>& trail)
+std::string num(float v)
+{
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.2f", v);
+    return buf;
+}
+
+void drawScene(sf::RenderWindow& window)
 {
     sf::RectangleShape floor(sf::Vector2f(WIN_W, WIN_H - FLOOR_Y * SCALE));
     floor.setPosition(0, FLOOR_Y * SCALE);
@@ -26,7 +35,29 @@ void drawScene(sf::RenderWindow& window, const Item& it, const std::vector<sf::V
         wall.setFillColor(sf::Color(60, 140, 200));
         window.draw(wall);
     }
+}
 
+void drawItem(sf::RenderWindow& window, const Item& it)
+{
+    const Material& mt = MATERIALS[it.mat];
+    if (mt.box)
+    {
+        sf::RectangleShape box(sf::Vector2f(2 * it.r * SCALE, 2 * it.r * SCALE));
+        box.setPosition((it.x - it.r) * SCALE, (it.y - it.r) * SCALE);
+        box.setFillColor(mt.color);
+        window.draw(box);
+    }
+    else
+    {
+        sf::CircleShape ball(it.r * SCALE);
+        ball.setPosition((it.x - it.r) * SCALE, (it.y - it.r) * SCALE);
+        ball.setFillColor(mt.color);
+        window.draw(ball);
+    }
+}
+
+void drawTrail(sf::RenderWindow& window, const std::vector<sf::Vector2f>& trail)
+{
     for (const sf::Vector2f& p : trail)
     {
         sf::CircleShape dot(2);
@@ -34,38 +65,43 @@ void drawScene(sf::RenderWindow& window, const Item& it, const std::vector<sf::V
         dot.setFillColor(sf::Color(200, 200, 200));
         window.draw(dot);
     }
-
-    sf::CircleShape ball(it.r * SCALE);
-    ball.setPosition((it.x - it.r) * SCALE, (it.y - it.r) * SCALE);
-    ball.setFillColor(sf::Color(230, 120, 40));
-    window.draw(ball);
 }
 
-void drawInfo(sf::RenderWindow& window, const sf::Font& font, const Item& it, float beltV, bool drag, float landX)
+void drawInfo(sf::RenderWindow& window, const sf::Font& font, int mat, float size, float beltV, bool drag, const std::vector<Item>& items)
 {
-    std::string land = "ещё не упал";
-    if (landX > 0)
-    {
-        land = std::to_string(landX) + " м, ";
-        int b = binIndex(landX);
-        if (b >= 0)
-            land += "корзина " + std::to_string(b + 1);
-        else
-            land += "мимо корзин";
-    }
+    const Material& mt = MATERIALS[mat];
+    Item preview = makeItem(mat, size);
 
     std::string air = "выкл";
     if (drag)
         air = "вкл";
 
+    std::string last = "нет";
+    if (!items.empty())
+    {
+        const Item& it = items.back();
+        if (it.landX > 0)
+        {
+            last = num(it.landX) + " м, ";
+            int b = binIndex(it.landX);
+            if (b >= 0)
+                last += "корзина " + std::to_string(b + 1);
+            else
+                last += "мимо корзин";
+        }
+        else
+            last = "ещё не упал";
+    }
+
     sf::Text text;
     text.setFont(font);
-    text.setCharacterSize(20);
-    text.setPosition(20, 20);
-    text.setString(ru("Скорость ленты: " + std::to_string(beltV) + " м/с\n"
-        + "Скорость предмета: " + std::to_string(it.vx) + " м/с\n"
-        + "Сопротивление воздуха: " + air + "\n"
-        + "Точка падения: " + land + "\n"
-        + "Вверх/вниз - скорость ленты, D - воздух, пробел - заново"));
+    text.setCharacterSize(18);
+    text.setPosition(20, 15);
+    text.setString(ru("Материал: " + mt.name + ", размер " + num(size) + " м\n"
+        + "m = " + num(preview.m) + " кг,  mu = " + num(mt.mu) + ",  e = " + num(mt.e) + ",  k = " + num(preview.k) + " кг/с\n"
+        + "Скорость ленты: " + num(beltV) + " м/с,  воздух: " + air + "\n"
+        + "Последний предмет: " + last + "\n"
+        + "1/2/3 - материал, +/- - размер, пробел - бросить, R - очистить\n"
+        + "Вверх/вниз - скорость ленты, D - воздух"));
     window.draw(text);
 }
