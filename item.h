@@ -11,4 +11,10 @@ struct Item
     float k;
     int mat;
     float landX;
+    float t;
+    float tBelt;
+    float tSync;
+    float vRest;
+    float vLaunch;
+    bool logged;
 };

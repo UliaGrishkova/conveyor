@@ -4,6 +4,7 @@
 #include "item.h"
 #include "physics.h"
 #include "draw.h"
+#include "experiment.h"
 
 int main()
 {
@@ -16,6 +17,7 @@ int main()
     float size = 0.2f;
     float beltV = 2.0f;
     bool drag = true;
+    std::string testText;
     std::vector<sf::Vector2f> trail;
     int stepNum = 0;
     sf::Clock clock;
@@ -56,6 +58,8 @@ int main()
                     beltV -= 0.5f;
                 if (ev.key.code == sf::Keyboard::D)
                     drag = !drag;
+                if (ev.key.code == sf::Keyboard::T)
+                    testText = dtTest(mat, size, beltV, drag);
             }
         }
 
@@ -64,7 +68,14 @@ int main()
         {
             acc -= DT;
             for (Item& it : items)
-                step(it, beltV, drag);
+            {
+                step(it, beltV, drag, DT);
+                if (it.landX > 0 && !it.logged)
+                {
+                    writeResult(it, beltV, drag);
+                    it.logged = true;
+                }
+            }
             stepNum++;
             if (!items.empty() && stepNum % 6 == 0)
                 trail.push_back(sf::Vector2f(items.back().x, items.back().y));
@@ -75,7 +86,7 @@ int main()
         drawTrail(window, trail);
         for (const Item& it : items)
             drawItem(window, it);
-        drawInfo(window, font, mat, size, beltV, drag, items);
+        drawInfo(window, font, mat, size, beltV, drag, items, testText);
         window.display();
     }
     return 0;

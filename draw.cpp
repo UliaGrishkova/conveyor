@@ -67,7 +67,7 @@ void drawTrail(sf::RenderWindow& window, const std::vector<sf::Vector2f>& trail)
     }
 }
 
-void drawInfo(sf::RenderWindow& window, const sf::Font& font, int mat, float size, float beltV, bool drag, const std::vector<Item>& items)
+void drawInfo(sf::RenderWindow& window, const sf::Font& font, int mat, float size, float beltV, bool drag, const std::vector<Item>& items, const std::string& testText)
 {
     const Material& mt = MATERIALS[mat];
     Item preview = makeItem(mat, size);
@@ -77,9 +77,17 @@ void drawInfo(sf::RenderWindow& window, const sf::Font& font, int mat, float siz
         air = "вкл";
 
     std::string last = "нет";
+    std::string accel = "нет";
     if (!items.empty())
     {
         const Item& it = items.back();
+        float tTh = theoryAccelTime(beltV, it.vRest, it.mu);
+        if (it.tSync >= 0)
+            accel = num(it.tSync - it.tBelt) + " с, формула " + num(tTh) + " с";
+        else if (it.vLaunch >= 0)
+            accel = "не догнал ленту";
+        else
+            accel = "идёт";
         if (it.landX > 0)
         {
             last = num(it.landX) + " м, ";
@@ -101,7 +109,15 @@ void drawInfo(sf::RenderWindow& window, const sf::Font& font, int mat, float siz
         + "m = " + num(preview.m) + " кг,  mu = " + num(mt.mu) + ",  e = " + num(mt.e) + ",  k = " + num(preview.k) + " кг/с\n"
         + "Скорость ленты: " + num(beltV) + " м/с,  воздух: " + air + "\n"
         + "Последний предмет: " + last + "\n"
+        + "Разгон на ленте: " + accel + "\n"
         + "1/2/3 - материал, +/- - размер, пробел - бросить, R - очистить\n"
-        + "Вверх/вниз - скорость ленты, D - воздух"));
+        + "Вверх/вниз - скорость ленты, D - воздух, T - тест шага"));
     window.draw(text);
+
+    sf::Text test;
+    test.setFont(font);
+    test.setCharacterSize(16);
+    test.setPosition(780, 15);
+    test.setString(ru(testText));
+    window.draw(test);
 }

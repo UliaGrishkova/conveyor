@@ -18,6 +18,7 @@ const float DEPTH = 0.05f;
 const int BIN_COUNT = 3;
 const float BIN_WALLS[BIN_COUNT + 1] = { 6.4f, 7.15f, 7.85f, 9.6f };
 const float BIN_H = 0.8f;
+const float BIN_FLOOR_E = 0.3f;
 
 const int WIN_W = 1280;
 const int WIN_H = 720;
